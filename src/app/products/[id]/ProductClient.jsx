@@ -7,6 +7,7 @@ import { productsAPI, recommendationsAPI } from "@/lib/api"
 import { useAuthStore } from "@/store/authStore"
 import { userCartStore } from "@/store/cartStore"
 import ProductCard from "@/components/ProductCard"
+import ProductImageGallery from "@/components/ProductImageGallery"
 import toast from "react-hot-toast"
 import { FiShare2 } from 'react-icons/fi'
 import styles from './product-detail.module.css'
@@ -22,7 +23,6 @@ export default function ProductDetailPage() {
     const [quantity, setQuantity] = useState(1)
     const [loading, setLoading] = useState(true)
     const [addingToCart, setAddingToCart] = useState(false)
-    const [selectedImage, setSelectedImage] = useState(0)
     const [shareUrl, setShareUrl] = useState('')
 
     // Set up share URL when product is loaded
@@ -147,8 +147,6 @@ export default function ProductDetailPage() {
         return null
     }
 
-    const images = product.image_url ? [product.image_url] : ['https://via.placeholder.com/400x400?text=No+Image']
-
     return (
         <div className={styles.page}>
             <div className={styles.container}>
@@ -166,31 +164,15 @@ export default function ProductDetailPage() {
                 {/* Product Details Section */}
                 <div className={styles.productSection}>
                     {/* Image Gallery */}
-                    <div className={styles.imageGallery}>
-                        <div className={styles.mainImage}>
-                            <img src={images[selectedImage]} alt={product.name} />
-
-                            {/* Badges */}
-                            <div className={styles.badges}>
-                                {product.is_new && <span className={styles.badge}>New</span>}
-                                {product.is_featured && <span className={`${styles.badge} ${styles.featured}`}>Featured</span>}
-                                {product.stock_quantity === 0 && <span className={`${styles.badge} ${styles.outOfStock}`}>Out of Stock</span>}
-                            </div>
+                    <div className={styles.imageGalleryWrapper}>
+                        <ProductImageGallery product={product} />
+                        
+                        {/* Badges */}
+                        <div className={styles.badges}>
+                            {product.is_new && <span className={styles.badge}>New</span>}
+                            {product.is_featured && <span className={`${styles.badge} ${styles.featured}`}>Featured</span>}
+                            {product.stock_quantity === 0 && <span className={`${styles.badge} ${styles.outOfStock}`}>Out of Stock</span>}
                         </div>
-
-                        {images.length > 1 && (
-                            <div className={styles.thumbnails}>
-                                {images.map((img, index) => (
-                                    <button
-                                        key={index}
-                                        className={`${styles.thumbnail} ${selectedImage === index ? styles.active : ''}`}
-                                        onClick={() => setSelectedImage(index)}
-                                    >
-                                        <img src={img}  alt={`${product.name} ${index + 1}`} />
-                                    </button>
-                                ))}
-                            </div>
-                        )}
                     </div>
 
                     {/* Product Info */}

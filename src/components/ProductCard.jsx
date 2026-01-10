@@ -38,6 +38,19 @@ export default function ProductCard({ product, index }) {
         }
     }
 
+    // Get primary image or first available image (with backward compatibility)
+    const getProductImage = () => {
+        // Check if product has images array
+        if (product.images?.length > 0) {
+            const primaryImage = product.images.find(img => img.is_primary)
+            return primaryImage?.image_url || product.images[0].image_url
+        }
+        // Fallback to legacy image_url
+        return product.image_url || 'https://via.placeholder.com/400'
+    }
+
+    const productImageSrc = getProductImage()
+
     return (
         <Link
             href={`/products/${product.id}`}
@@ -46,12 +59,24 @@ export default function ProductCard({ product, index }) {
         >
             <div className={styles.imageWrapper}>
                 <OptimizedImage
-                    src={product.image_url}
+                    src={productImageSrc}
                     alt={product.name}
                     size="card"
                     className={styles.image}
                     fallback="https://via.placeholder.com/400"
                 />
+
+                {/* Image count indicator */}
+                {product.images?.length > 1 && (
+                    <div className={styles.imageCount}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        +{product.images.length - 1}
+                    </div>
+                )}
 
                 {/* Badges */}
                 <div className={styles.badges}>

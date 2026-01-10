@@ -120,6 +120,7 @@ export const productsAPI = {
 
     // Admin endpoints
     create: (productData) => {
+        console.log('🚀 Creating product with data:', productData)
         return apiRequest('/api/products/', {
             method: 'POST',
             body: JSON.stringify(productData)

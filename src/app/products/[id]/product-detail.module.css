@@ -58,7 +58,44 @@
     animation: fadeIn 0.5s ease-out;
 }
 
-/* Image Gallery */
+/* Image Gallery Wrapper */
+.imageGalleryWrapper {
+    position: relative;
+}
+
+.badges {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 3;
+}
+
+.badge {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: var(--color-primary);
+    color: var(--color-text);
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: var(--shadow-md);
+}
+
+.badge.featured {
+    background-color: var(--color-accent);
+    color: var(--color-white);
+}
+
+.badge.outOfStock {
+    background-color: var(--color-error);
+    color: var(--color-white);
+}
+
+/* Legacy styles - can be removed if not used elsewhere */
 .imageGallery {
     display: flex;
     flex-direction: column;
@@ -84,38 +121,6 @@
 
 .mainImage:hover img {
     transform: scale(1.05);
-}
-
-.badges {
-    position: absolute;
-    top: 1rem;
-    left: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    z-index: 2;
-}
-
-.badge {
-    padding: 0.5rem 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background-color: var(--color-primary);
-    color: var(--color-text);
-    border-radius: var(--radius-full);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    box-shadow: var(--shadow-md);
-}
-
-.badge.featured {
-    background-color: var(--color-accent);
-    color: var(--color-white);
-}
-
-.badge.outOfStock {
-    background-color: var(--color-error);
-    color: var(--color-white);
 }
 
 .thumbnails {

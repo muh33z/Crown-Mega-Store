@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { productsAPI } from '@/lib/api'
 import ProtectedAdminRoute from '@/components/ProtectedAdminRoute'
-import ImageUpload from '@/components/ImageUpload'
+import MultiImageUpload from '@/components/MultiImageUpload'
 import OptimizedImage from '@/components/OptimizedImage'
 import toast from 'react-hot-toast'
 import Link from 'next/link'
@@ -25,10 +25,10 @@ export default function AdminProducts() {
         description: '',
         price: '',
         category: '',
-        image_url: '',
         stock_quantity: '',
         is_featured: false,
-        is_new: false
+        is_new: false,
+        images: []
     })
 
     useEffect(() => {
@@ -72,7 +72,7 @@ export default function AdminProducts() {
             setLoading(true)
             let response
             
-            if (searchTerm) {
+            if (searchTerm && searchTerm.length >= 2) {
                 response = await productsAPI.search(searchTerm)
             } else {
                 response = await productsAPI.getAll({ 
@@ -96,10 +96,10 @@ export default function AdminProducts() {
             description: '',
             price: '',
             category: '',
-            image_url: '',
             stock_quantity: '',
             is_featured: false,
-            is_new: false
+            is_new: false,
+            images: []
         })
         setEditingProduct(null)
     }
@@ -110,15 +110,28 @@ export default function AdminProducts() {
     }
 
     const handleEditProduct = (product) => {
+        // Convert legacy image_url to images array format
+        let images = []
+        if (product.images && product.images.length > 0) {
+            images = product.images
+        } else if (product.image_url) {
+            images = [{
+                image_url: product.image_url,
+                alt_text: product.name,
+                display_order: 0,
+                is_primary: true
+            }]
+        }
+        
         setProductForm({
             name: product.name || '',
             description: product.description || '',
             price: product.price || '',
             category: product.category || '',
-            image_url: product.image_url || '',
             stock_quantity: product.stock_quantity || '',
             is_featured: product.is_featured || false,
-            is_new: product.is_new || false
+            is_new: product.is_new || false,
+            images: images
         })
         setEditingProduct(product)
         setShowProductModal(true)
@@ -178,19 +191,35 @@ export default function AdminProducts() {
             const productData = {
                 name: productForm.name.trim(),
                 description: productForm.description?.trim() || null,
-                price: parseFloat(productForm.price).toFixed(2), // Send as string to avoid Decimal issues
+                price: parseFloat(productForm.price).toFixed(2),
                 category: productForm.category,
-                image_url: productForm.image_url?.trim() || null,
                 stock_quantity: parseInt(productForm.stock_quantity) || 0,
                 is_featured: Boolean(productForm.is_featured),
                 is_new: Boolean(productForm.is_new)
             }
 
+            // Add images array if we have images
+            if (productForm.images && productForm.images.length > 0) {
+                productData.images = productForm.images.map((img, index) => ({
+                    image_url: img.image_url,
+                    alt_text: img.alt_text || productForm.name,
+                    display_order: index,
+                    is_primary: img.is_primary || index === 0
+                }))
+                
+                // Also set the primary image as image_url for backward compatibility
+                const primaryImage = productForm.images.find(img => img.is_primary) || productForm.images[0]
+                productData.image_url = primaryImage.image_url
+            }
+
+            console.log('Submitting product data:', productData)
+
             if (editingProduct) {
                 await productsAPI.update(editingProduct.id, productData)
                 toast.success('Product updated successfully')
             } else {
-                await productsAPI.create(productData)
+                const createdProduct = await productsAPI.create(productData)
+                console.log('Created product response:', createdProduct)
                 toast.success('Product created successfully')
             }
 
@@ -292,11 +321,21 @@ export default function AdminProducts() {
                                 </button>
                             </div>
                         ) : (
-                            products.map((product) => (
+                            products.map((product) => {
+                                // Get primary image or first available image
+                                const getProductImage = () => {
+                                    if (product.images?.length > 0) {
+                                        const primaryImage = product.images.find(img => img.is_primary)
+                                        return primaryImage?.image_url || product.images[0].image_url
+                                    }
+                                    return product.image_url || '/placeholder-product.svg'
+                                }
+                                
+                                return (
                                 <div key={product.id} className={styles.productCard}>
                                     <div className={styles.productImage}>
                                         <OptimizedImage
-                                            src={product.image_url}
+                                            src={getProductImage()}
                                             alt={product.name}
                                             size="admin"
                                             fallback="/placeholder-product.svg"
@@ -357,7 +396,8 @@ export default function AdminProducts() {
                                         </button>
                                     </div>
                                 </div>
-                            ))
+                                )
+                            })
                         )}
                     </div>
                 )}
@@ -440,23 +480,6 @@ export default function AdminProducts() {
                                 </div>
 
                                 <div className={styles.formGroup}>
-                                    <label>Product Image</label>
-                                    <ImageUpload
-                                        currentImage={productForm.image_url}
-                                        onUploadSuccess={(result) => {
-                                            setProductForm(prev => ({
-                                                ...prev,
-                                                image_url: result.url
-                                            }))
-                                        }}
-                                        onUploadError={(error) => {
-                                            toast.error(`Upload failed: ${error}`)
-                                        }}
-                                        disabled={submitting}
-                                    />
-                                </div>
-
-                                <div className={styles.formGroup}>
                                     <label htmlFor="description">Description</label>
                                     <textarea
                                         id="description"
@@ -467,6 +490,21 @@ export default function AdminProducts() {
                                         }))}
                                         className={styles.textarea}
                                         rows={4}
+                                    />
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>Product Images</label>
+                                    <MultiImageUpload
+                                        images={productForm.images}
+                                        onImagesChange={(images) => {
+                                            setProductForm(prev => ({
+                                                ...prev,
+                                                images: images
+                                            }))
+                                        }}
+                                        disabled={submitting}
+                                        maxImages={10}
                                     />
                                 </div>
 
