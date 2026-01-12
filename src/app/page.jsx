@@ -3,6 +3,7 @@
 import { useRef } from "react"
 import Hero from "@/components/Hero";
 import FeaturedProducts from "@/components/FeaturedProducts";
+import NewProducts from "@/components/NewProducts";
 import styles from './home.module.css'
 
 export default function HomePage() {
@@ -33,6 +34,8 @@ export default function HomePage() {
       <Hero />
 
       <FeaturedProducts />
+
+      <NewProducts />
 
       
     </div>
