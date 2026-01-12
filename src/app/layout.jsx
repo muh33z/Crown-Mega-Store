@@ -43,8 +43,8 @@ export const metadata = {
   // Twitter
   twitter: {
     card: "summary_large_image",
-    site: "@f0rk-it",
-    creator: "@f0rk-it",
+    site: "@themayzstudio",
+    creator: "@themayzstudio",
     title: {
       default: "Crown Mega Store - Your One-Stop Shop",
       template: "%s - Crown Mega Store"
