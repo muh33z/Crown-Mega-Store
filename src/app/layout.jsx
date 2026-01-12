@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 import AuthInitializer from "@/components/AuthInitializer";
 import { Toaster } from "react-hot-toast";
+import { Analytics } from '@vercel/analytics/next';
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -97,7 +98,10 @@ export default function RootLayout({ children }) {
         <AuthProvider>
           <AuthInitializer>
             <ConditionalNavbar />
-            <main>{children}</main>
+            <main>
+              {children}
+              <Analytics />
+            </main>
             <Footer />
             <Toaster
               position="top-right"
