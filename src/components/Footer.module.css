@@ -111,8 +111,8 @@
     transform: scale(1.1) rotate(5deg);
 }
 
-.github:hover::before {
-    background: linear-gradient(135deg, #333, #6e5494);
+.linkedin:hover::before {
+    background: linear-gradient(135deg, #0077b5, #005885);
 }
 
 .twitter:hover::before {
